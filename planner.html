@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MR GRAIN Rice Planner</title>
+<body style="max-width:680px;margin:24px auto;padding:0 16px;font:16px/1.5 system-ui;color:#572237">
+<b>MR GRAIN</b>
+<h1 style="margin:0">Rice planner</h1>
+<p>Use dry weights and whole numbers.</p>
+<div id="mgplan" hidden style="padding:20px;border-radius:18px;background:#fff5dd;color:#382020">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px">
+<label>Servings<input required type="number" min="1" max="100000" value="100" style="box-sizing:border-box;display:block;width:100%;padding:12px;font-size:18px;color:#382020;background:white;border:1px solid #896c51;border-radius:8px">
+</label>
+<label>Dry grams per serve<input required type="number" min="1" max="1000" value="90" style="box-sizing:border-box;display:block;width:100%;padding:12px;font-size:18px;color:#382020;background:white;border:1px solid #896c51;border-radius:8px">
+</label>
+<label>Extra (%)<input required type="number" min="0" max="100" value="10" style="box-sizing:border-box;display:block;width:100%;padding:12px;font-size:18px;color:#382020;background:white;border:1px solid #896c51;border-radius:8px">
+</label>
+<label>Stock on hand (g)<input required type="number" min="0" max="100000000" value="0" style="box-sizing:border-box;display:block;width:100%;padding:12px;font-size:18px;color:#382020;background:white;border:1px solid #896c51;border-radius:8px">
+</label>
+</div>
+<p aria-live="polite" style="background:#572237;color:white;padding:16px;border-radius:10px;white-space:pre-line">
+</p>
+</div>
+<p>Bag mix minimises surplus, then bag count.</p>
+<a href="https://www.mrgrain.com.au/pages/rice-portion-calculator" target="_blank" rel="noopener">See worked examples on MR GRAIN</a>
+<script>
+(() => {
+ const panel = document.getElementById("mgplan"), fields = [...panel.querySelectorAll("input")], result = panel.querySelector("p");
+ function update(){
+   if(fields.some(x=>!x.validity.valid)){result.textContent="Use whole numbers within the field limits. Servings and grams per serve must be positive.";return}
+   const [n,g,b,s]=fields.map(x=>Number(x.value));
+   const total=Math.ceil(n*g*(100+b)/100), need=Math.max(0,total-s), units=Math.ceil(need/5000);
+   const mix=[units>=4?Math.floor(units/4)+" × 20 kg":"",units%4?units%4+" × 5 kg":""].filter(Boolean).join(" + ");
+   result.textContent="Allow "+total/1000+" kg dry rice.\n"+(need?"You need another "+need/1000+" kg. Buy "+mix+".":"Your stock covers this batch.")+"\nRemaining after the batch: "+(s+units*5000-total)/1000+" kg.";
+ }
+ panel.addEventListener("input",update);
+ update(); panel.hidden=false;
+})();
+</script>
+</body>
+</html>
